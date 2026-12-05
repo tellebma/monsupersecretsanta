@@ -18,7 +18,7 @@ function gift(page, title) {
 
 async function join(page, invitation, name, editionUrl) {
   await page.goto(invitation);
-  await page.getByLabel("Quel est votre nom ?").selectOption({ label: name });
+  await page.getByLabel("Quel est ton nom ?").selectOption({ label: name });
   await page.getByRole("button", { name: "C’est moi, continuer", exact: true }).click();
   await page.getByRole("button", { name: `Rejoindre en tant que ${name}`, exact: true }).click();
   await expect(page).toHaveURL(editionUrl);
