@@ -37,7 +37,7 @@ export default async function Invitation({ params, searchParams }: {
               <p role="status" className="feedback">Tous les noms ont déjà été choisis. Contacte l’organisateur si le tien manque.</p>}
           </form>
           <p className="hint">Ton nom n’apparaît pas ? Demande à l’organisateur de t’ajouter à la liste.</p>
-        </> : <p className="feedback">Les inscriptions à ce Secret Santa sont closes.</p>}
+        </> : <p className="feedback">Les inscriptions à ce groupe sont closes.</p>}
         <Link href="/connexion">Déjà inscrit ? Accéder à mes groupes</Link>
       </section></main></>;
   }
@@ -59,7 +59,8 @@ export default async function Invitation({ params, searchParams }: {
         </ActionForm>
         <Link href={path}>Choisir un autre nom</Link>
         <Link href="/groupes">Mes groupes</Link>
-      </> : <><div><p className="eyebrow"><span/> INVITATION</p><h1 className="page-title">Rejoindre un Secret Santa</h1>
+      </> : <><div><p className="eyebrow"><span/> INVITATION</p><h1 className="page-title">{invitation?.mode === "shared_list" ? "Rejoindre les listes de cadeaux partagées" : "Rejoindre un Secret Santa"}</h1>
+        {invitation?.mode === "shared_list" && <p>Consulte les souhaits de tous les membres et prépare leurs cadeaux. Les réservations et les achats sur ta propre liste restent cachés.</p>}
         <p>Choisis le nom que les autres participants verront. Si tu utilises une autre adresse, un code sera envoyé à l’adresse invitée.</p></div>
       <InviteForm action={joinInvitation.bind(null, token)} initialName={name}/></>}
     </section></main></>;

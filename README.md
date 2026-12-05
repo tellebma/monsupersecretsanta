@@ -45,6 +45,14 @@ Lancez `npm ci`, puis `npm run dev`. L’accueil est disponible sur [localhost:3
 3. Importez le dépôt dans Vercel et renseignez les variables de `.env.example`. `APP_ORIGIN` doit être l’origine publique du site, sans chemin. Ajoutez une clé Resend et une adresse d’expédition sur un domaine validé. Générez un secret aléatoire distinct pour `SCHEDULE_SECRET`. Le mot de passe PostgreSQL sert uniquement à administrer la base.
 4. Dans Supabase Vault, créez `santa_app_origin` et `santa_schedule_secret` avec les mêmes valeurs qu’en production, puis exécutez [le script de planification](supabase/schedule.sql). Le planificateur appelle le site toutes les minutes. Après avoir raccordé le domaine final, mettez à jour l’origine dans Vercel, Supabase Auth et Vault.
 
+## Listes de cadeaux partagées
+
+À la création d’un groupe, choisissez **Listes de cadeaux partagées** pour organiser un Noël en famille sans tirage. Chaque membre peut consulter les souhaits des autres, réserver une idée ou la marquer directement comme achetée. Une réservation ou un achat bloque le cadeau dans tous les groupes pour éviter les doublons. L’organisateur peut aussi convertir une édition Secret Santa depuis son écran d’organisation, avec une confirmation du partage des listes.
+
+La personne qui reçoit le cadeau consulte toujours sa propre liste sans indication des réservations ou des achats, même après l’échange et même si elle organise le groupe. Cette règle est appliquée par les fonctions de la base de données. La conversion reste possible après un tirage effectué et conserve les réservations et achats. Les autres membres ne voient pas l’identité de l’acheteur. Les listes ne sont pas publiques : elles restent accessibles aux membres du groupe et à son organisateur. L’organisateur doit rejoindre les participants pour réserver ou acheter un cadeau.
+
+Appliquez la migration `20261205150532_shared_wishlists.sql` après les migrations existantes avant de déployer cette fonctionnalité. Les tests `tests/shared-wishlist.test.mjs` vérifient les accès, la confidentialité et les achats entre groupes avec PostgreSQL embarqué.
+
 ## Invitations par lien partagé
 
 Dans l’organisation d’un groupe, saisissez les noms des participants (un par ligne), puis créez l’invitation. Un même lien peut être copié ou partagé sur WhatsApp et via le menu de partage du téléphone. Aucun compte WhatsApp Business ni service d’envoi de SMS n’est nécessaire : l’organisateur choisit lui-même les destinataires dans son application de messagerie.
