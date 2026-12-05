@@ -26,10 +26,12 @@ export type Edition = {
   exchange_at: string;
   budget?: number;
   state: "draft" | "scheduled" | "blocked" | "drawn";
+  mode?: "secret_santa" | "shared_list";
   owner: boolean;
   can_reveal?: boolean;
   recipient?: string;
   members?: { id: string; name: string; email: string; selected: boolean; gift_count: number }[];
+  shared_members?: { id: string; name: string; gift_count: number; self: boolean }[];
   pending?: string[];
   exceptions?: [string, string][];
 };

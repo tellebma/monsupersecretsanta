@@ -89,25 +89,54 @@ export async function joinInvitation(token: string, previous: Result, data: Form
   }
 }
 
-function editionDates(data: FormData) {
+function editionExchange(data: FormData) {
   const amount = field(data, "budget").replace(",", ".");
   const budget = amount ? Number(amount) : null;
   if (budget !== null && (!Number.isFinite(budget) || budget <= 0 || budget > 99999999.99)) {
     throw new Error("Renseignez un budget positif ou laissez ce champ vide.");
   }
-  return { p_draw: parisInstant(field(data, "draw")), p_exchange: parisInstant(field(data, "exchange")), p_budget: budget };
+  return { p_exchange: parisInstant(field(data, "exchange")), p_budget: budget };
+}
+
+function editionDates(data: FormData) {
+  return { ...editionExchange(data), p_draw: parisInstant(field(data, "draw")) };
 }
 
 export async function createEdition(_: Result, data: FormData): Promise<Result> {
   let dates;
-  try { dates = editionDates(data); } catch (error) { return err(error); }
+  const shared = field(data, "mode") === "shared_list";
+  try {
+    dates = shared ? editionExchange(data) : editionDates(data);
+  } catch (error) { return err(error); }
   const db = await requireSession();
-  const { data: id, error } = await db.rpc("santa_create_edition", {
+  const { data: id, error } = await db.rpc(shared ? "santa_create_shared_edition" : "santa_create_edition", {
     p_group: field(data, "group") || null, p_name: field(data, "name"), ...dates,
   });
   if (error) return { error: error.message };
   revalidatePath("/groupes");
   redirect(`/groupes/${id}`);
+}
+
+export async function setEditionMode(edition: string, _: Result, data: FormData): Promise<Result> {
+  const db = await requireSession();
+  const { error } = await db.rpc("santa_set_edition_mode", { p_edition: edition, p_mode: field(data, "mode") });
+  if (error) return { error: error.message };
+  revalidatePath("/groupes");
+  revalidatePath(`/groupes/${edition}`);
+  revalidatePath("/mes-cadeaux");
+  return { message: "Le groupe utilise maintenant les listes partagées. Les achats sur ta liste restent cachés." };
+}
+
+export async function configureSharedEdition(edition: string, _: Result, data: FormData): Promise<Result> {
+  let dates;
+  try { dates = editionExchange(data); }
+  catch (error) { return err(error); }
+  const db = await requireSession();
+  const { error } = await db.rpc("santa_configure_shared", { p_edition: edition, ...dates });
+  if (error) return { error: error.message };
+  revalidatePath("/groupes");
+  revalidatePath(`/groupes/${edition}`);
+  return { message: "Les paramètres de l’échange sont enregistrés." };
 }
 
 export async function addInvitationNames(edition: string, _: Result, data: FormData): Promise<Result> {

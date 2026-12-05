@@ -13,7 +13,7 @@ export default async function MyGifts() {
   if (error) throw new Error(error.message);
   const gifts = data as Gift[];
   return <div className="stack">
-    <PageHeader eyebrow="MES ENVIES" title="Ma liste de cadeaux" description="Une seule liste pour tous tes groupes. Seules les personnes qui t’ont tiré au sort la voient."
+    <PageHeader eyebrow="MES ENVIES" title="Ma liste de cadeaux" description="Une liste commune à tes groupes : visible par les personnes qui t’ont tiré au sort ou par tous les membres d’un groupe en listes partagées. Dans ce mode, les réservations et achats sur ta liste restent cachés."
       action={<Link className="button" href="/mes-cadeaux/nouveau">Ajouter un cadeau <span aria-hidden="true">＋</span></Link>}/>
     <section className={`panel inspiration ${styles.entry}`} aria-labelledby="gift-catalog-title">
       <div>

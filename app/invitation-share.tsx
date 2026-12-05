@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-export function InvitationShare({ url, group }: { url: string; group: string }) {
+export function InvitationShare({ url, group, mode }: { url: string; group: string; mode?: "secret_santa" | "shared_list" }) {
   const [message, setMessage] = useState("");
   const [canShare, setCanShare] = useState(false);
   useEffect(() => setCanShare(typeof navigator.share === "function"), []);
-  const text = `Rejoins notre Secret Santa « ${group} » ! Ouvre le lien, choisis ton nom et rejoins le groupe :`;
+  const sharedLists = mode === "shared_list";
+  const text = sharedLists
+    ? `Partageons nos listes de cadeaux dans « ${group} » ! Ouvre le lien, choisis ton nom et rejoins le groupe :`
+    : `Rejoins notre Secret Santa « ${group} » ! Ouvre le lien, choisis ton nom et rejoins le groupe :`;
 
   async function copy() {
     try {
@@ -19,7 +22,7 @@ export function InvitationShare({ url, group }: { url: string; group: string }) 
 
   async function share() {
     try {
-      await navigator.share({ title: `Secret Santa · ${group}`, text, url });
+      await navigator.share({ title: `${sharedLists ? "Listes de cadeaux" : "Secret Santa"} · ${group}`, text, url });
     } catch (error) {
       if (!(error instanceof Error && error.name === "AbortError")) setMessage("Le partage n’a pas pu s’ouvrir. Tu peux copier le lien.");
     }

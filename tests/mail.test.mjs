@@ -44,3 +44,17 @@ test("verification codes are readable without a misleading action link", async (
   assert.ok(authHtml.includes("{{ .Token }}"));
   assert.equal(load(authHtml)("a").length, 0);
 });
+
+test("shared-list invitations explain access and keep the receiver's purchases secret", () => {
+  const mail = renderMail({ kind: "invite", payload: { mode: "shared_list", group: "Noël en famille", token: "invitation-token" } }, "https://santa.example");
+  const $ = load(mail.html);
+  assert.ok(mail.text.includes("Chacun peut consulter les souhaits des autres"));
+  assert.ok(mail.text.includes("sur ta propre liste restent cachés"));
+  assert.ok($("body").text().includes("sur ta propre liste restent cachés"));
+  assert.equal($("a.email-button").attr("href"), "https://santa.example/invitation/invitation-token");
+  assert.equal(mail.text.includes("tiré au sort"), false);
+
+  const reminder = renderMail({ kind: "empty", payload: { mode: "shared_list" } }, "https://santa.example");
+  assert.ok(reminder.text.includes("les membres de ton groupe"));
+  assert.equal(reminder.text.includes("tiré au sort"), false);
+});

@@ -3,6 +3,7 @@ import { configured, workerClient } from "./supabase";
 export type InvitationPreview = {
   group: string;
   organizer: string | null;
+  mode?: "secret_santa" | "shared_list";
   shared?: boolean;
   open?: boolean;
   participants?: { id: string; name: string; available: boolean }[];
@@ -14,6 +15,7 @@ export async function invitationPreview(path: string): Promise<InvitationPreview
   const { data, error } = await workerClient().rpc("santa_invitation_preview", { p_token: token });
   if (error || typeof data?.group !== "string") return null;
   return { group: data.group, organizer: typeof data.organizer === "string" ? data.organizer : null,
+    mode: data.mode === "shared_list" ? "shared_list" : "secret_santa",
     shared: data.shared === true, open: data.open === true,
     participants: Array.isArray(data.participants) ? data.participants : [] };
 }

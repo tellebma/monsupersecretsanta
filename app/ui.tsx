@@ -28,15 +28,17 @@ const editionStates = {
   drawn: { label: "Tirage effectué", tone: "success" },
 };
 
-export function EditionStatus({ state }: { state: Edition["state"] }) {
-  const { label, tone } = editionStates[state];
+export function EditionStatus({ state, mode }: { state: Edition["state"]; mode?: Edition["mode"] }) {
+  const { label, tone } = mode === "shared_list" ? { label: "Listes partagées", tone: "neutral" } : editionStates[state];
   return <span className={`pill pill-${tone}`}><span className="status-dot" aria-hidden="true"/>{label}</span>;
 }
 
-export function GroupProgress({ state }: { state: Edition["state"] }) {
-  const active = state === "drawn" ? 2 : state === "scheduled" ? 1 : 0;
+export function GroupProgress({ state, mode }: { state: Edition["state"]; mode?: Edition["mode"] }) {
+  const shared = mode === "shared_list";
+  const active = shared ? 1 : state === "drawn" ? 2 : state === "scheduled" ? 1 : 0;
+  const steps = shared ? ["Inviter les participants", "Consulter les listes", "Offrir des cadeaux"] : ["Inviter les participants", "Préparer le tirage", "Offrir un cadeau"];
   return <ol className="flow-steps" aria-label="Étapes du groupe">
-    {["Inviter les participants", "Préparer le tirage", "Offrir un cadeau"].map((label, index) =>
+    {steps.map((label, index) =>
       <li key={label} aria-current={index === active ? "step" : undefined} data-complete={index < active}>
         <span className="flow-number" aria-hidden="true">{index < active ? "✓" : index + 1}</span><span>{label}</span>
       </li>)}

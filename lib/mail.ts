@@ -15,12 +15,15 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => (
 })[character]!);
 
 function templateFor({ kind, payload }: MailContent, root: string): Template {
-  const group = payload.group ?? "votre Secret Santa";
+  const sharedLists = payload.mode === "shared_list";
+  const group = payload.group ?? (sharedLists ? "votre groupe de cadeaux" : "votre Secret Santa");
   const link = `${root}/groupes/${encodeURIComponent(payload.edition ?? "")}`;
   switch (kind) {
     case "invite": return {
       subject: `Invitation à ${group}`, eyebrow: "UNE SURPRISE SE PRÉPARE", title: "Tu es de la partie !",
-      description: `Tu es invité à participer à ${group}. Rejoins le groupe pour partager tes envies et préparer de belles surprises.`,
+      description: sharedLists
+        ? `Tu es invité à partager tes listes de cadeaux dans ${group}. Chacun peut consulter les souhaits des autres, réserver une idée et la marquer comme achetée. Les réservations et les achats sur ta propre liste restent cachés pour préserver la surprise.`
+        : `Tu es invité à participer à ${group}. Rejoins le groupe pour partager tes envies et préparer de belles surprises.`,
       action: { label: "Rejoindre le groupe", url: `${root}/invitation/${encodeURIComponent(payload.token ?? "")}` },
       note: "Cette invitation est personnelle. Garde ce lien pour toi.",
     };
@@ -41,8 +44,11 @@ function templateFor({ kind, payload }: MailContent, root: string): Template {
     };
     case "empty": return {
       subject: "Ta liste de cadeaux est encore vide", eyebrow: "UN PEU D’INSPIRATION", title: "Et toi, qu’est-ce qui te ferait plaisir ?",
-      description: "Ta liste de cadeaux est encore vide. Ajoute quelques idées pour aider la personne qui t’a tiré au sort à trouver une surprise qui te ressemble.",
-      action: { label: "Ajouter mes envies", url: `${root}/mes-cadeaux` }, note: "Quelques idées suffisent pour mettre ton Secret Santa sur la bonne piste.",
+      description: sharedLists
+        ? "Ta liste de cadeaux est encore vide. Ajoute quelques idées pour aider les membres de ton groupe à préparer une surprise qui te ressemble."
+        : "Ta liste de cadeaux est encore vide. Ajoute quelques idées pour aider la personne qui t’a tiré au sort à trouver une surprise qui te ressemble.",
+      action: { label: "Ajouter mes envies", url: `${root}/mes-cadeaux` },
+      note: sharedLists ? "Les réservations et les achats sur ta propre liste restent cachés." : "Quelques idées suffisent pour mettre ton Secret Santa sur la bonne piste.",
     };
     case "reservation": return {
       subject: "Ton cadeau est toujours réservé", eyebrow: "UNE SURPRISE EN COURS", title: "Où en est ton cadeau ?",

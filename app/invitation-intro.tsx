@@ -17,11 +17,16 @@ export async function InvitationIntro({ path }: { path: string }) {
 
 export function InvitationWelcome({ invitation, heading = "h2" }: { invitation: InvitationPreview | null; heading?: "h1" | "h2" }) {
   const Heading = heading;
+  const sharedLists = invitation?.mode === "shared_list";
   return <>
     <div><p className="eyebrow"><span/> UNE SURPRISE SE PRÉPARE</p>
-      <Heading id="invitation-title" className={heading === "h1" ? "page-title" : undefined} style={{ overflowWrap: "anywhere" }}>{invitation?.organizer ? `${invitation.organizer} t’invite à son Secret Santa !` : "Tu es invité à un Secret Santa !"}</Heading>
+      <Heading id="invitation-title" className={heading === "h1" ? "page-title" : undefined} style={{ overflowWrap: "anywhere" }}>{sharedLists
+        ? invitation?.organizer ? `${invitation.organizer} t’invite à partager vos listes de cadeaux !` : "Tu es invité à partager vos listes de cadeaux !"
+        : invitation?.organizer ? `${invitation.organizer} t’invite à son Secret Santa !` : "Tu es invité à un Secret Santa !"}</Heading>
     </div>
     {invitation && <p>Rejoins le groupe <strong>{invitation.group}</strong>.</p>}
-    <p>Le principe : un tirage au sort attribue à chacun une personne à qui offrir un cadeau, en secret. Partage tes envies pour l’aider à choisir !</p>
+    <p>{sharedLists
+      ? "Chacun peut consulter les souhaits des autres membres du groupe, réserver une idée et la marquer comme achetée. Sur ta propre liste, les réservations et les achats restent cachés pour préserver la surprise."
+      : "Le principe : un tirage au sort attribue à chacun une personne à qui offrir un cadeau, en secret. Partage tes envies pour l’aider à choisir !"}</p>
   </>;
 }
