@@ -110,7 +110,7 @@ test("crée un compte avec le code du mail, définit le mot de passe et se recon
   await page.getByLabel("Adresse mail").fill(email);
   await page.getByLabel("Mot de passe", { exact: true }).fill(localPassword);
   await page.getByRole("button", { name: "Se connecter", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Ton premier Secret Santa" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ton premier groupe de cadeaux" })).toBeVisible();
 });
 
 test("voit uniquement son tirage et les statuts partagés entre groupes", async ({ page, browser }) => {
